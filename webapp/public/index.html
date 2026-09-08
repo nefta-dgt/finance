@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Payment Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Invoice Payment Tracker</h1>
+    <p class="subtitle">Histori pelunasan sales invoice berdasarkan customer</p>
+  </header>
+
+  <main>
+    <section class="search-panel">
+      <label for="customerInput">Cari / Pilih Customer</label>
+      <div class="search-box">
+        <input type="text" id="customerInput" placeholder="Ketik atau klik untuk lihat semua customer..." autocomplete="off">
+        <button type="button" id="dropdownToggle" class="dropdown-toggle" aria-label="Tampilkan semua customer">&#9662;</button>
+        <div id="customerSuggestions" class="suggestions hidden"></div>
+      </div>
+    </section>
+
+    <section id="summaryPanel" class="summary-panel hidden">
+      <div class="summary-card">
+        <span class="summary-label">Customer</span>
+        <span class="summary-value" id="summaryCustomer">-</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Invoice</span>
+        <span class="summary-value" id="summaryCount">0</span>
+      </div>
+      <div class="summary-card lunas">
+        <span class="summary-label">Lunas</span>
+        <span class="summary-value" id="summaryLunas">0</span>
+      </div>
+      <div class="summary-card belum-lunas">
+        <span class="summary-label">Belum Lunas</span>
+        <span class="summary-value" id="summaryBelumLunas">0</span>
+      </div>
+    </section>
+
+    <section id="invoiceListSection" class="hidden">
+      <div class="table-wrap">
+        <table id="invoiceTable">
+          <thead>
+            <tr>
+              <th>SI No</th>
+              <th>Tanggal</th>
+              <th>Owner</th>
+              <th>PIC</th>
+              <th>Lokasi</th>
+              <th>RC Type</th>
+              <th class="num">Invoice</th>
+              <th class="num">Payment</th>
+              <th class="num">Expenses</th>
+              <th class="num">Balance</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="invoiceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p id="emptyState" class="empty-state">Cari dan pilih customer untuk melihat histori invoice.</p>
+  </main>
+
+  <div id="detailOverlay" class="overlay hidden">
+    <div class="detail-panel">
+      <button id="closeDetail" class="close-btn" aria-label="Tutup">&times;</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
