@@ -8,8 +8,20 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>Invoice Payment Tracker</h1>
-    <p class="subtitle">Histori pelunasan sales invoice berdasarkan customer</p>
+    <div class="topbar-inner">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M14 3v5h5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8.5 13.5h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M8.5 10.5h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Invoice Payment Tracker</h1>
+        <p class="subtitle">Histori pelunasan sales invoice berdasarkan customer</p>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -22,26 +34,54 @@
       </div>
     </section>
 
+    <section id="ownerFilterPanel" class="owner-filter-panel hidden">
+      <label for="ownerFilter">Filter Owner</label>
+      <select id="ownerFilter"></select>
+    </section>
+
     <section id="summaryPanel" class="summary-panel hidden">
       <div class="summary-card">
-        <span class="summary-label">Customer</span>
-        <span class="summary-value" id="summaryCustomer">-</span>
+        <div class="summary-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="summary-text">
+          <span class="summary-label">Customer</span>
+          <span class="summary-value" id="summaryCustomer">-</span>
+        </div>
       </div>
       <div class="summary-card">
-        <span class="summary-label">Total Invoice</span>
-        <span class="summary-value" id="summaryCount">0</span>
+        <div class="summary-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 12h7M8.5 15.5h7M8.5 8.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="summary-text">
+          <span class="summary-label">Jumlah Invoice</span>
+          <span class="summary-value" id="summaryCount">0</span>
+        </div>
       </div>
       <div class="summary-card lunas">
-        <span class="summary-label">Lunas</span>
-        <span class="summary-value" id="summaryLunas">0</span>
+        <div class="summary-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12.5 2.5 2.5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="summary-text">
+          <span class="summary-label">Lunas</span>
+          <span class="summary-value" id="summaryLunas">0</span>
+        </div>
       </div>
       <div class="summary-card belum-lunas">
-        <span class="summary-label">Belum Lunas</span>
-        <span class="summary-value" id="summaryBelumLunas">0</span>
+        <div class="summary-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5v5.5M12 16.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="summary-text">
+          <span class="summary-label">Belum Lunas</span>
+          <span class="summary-value" id="summaryBelumLunas">0</span>
+        </div>
       </div>
     </section>
 
+    <div id="printMeta" class="print-only"></div>
+
     <section id="invoiceListSection" class="hidden">
+      <button type="button" id="printListBtn" class="print-btn">🖶 Cetak Laporan / Export PDF</button>
       <div class="table-wrap">
         <table id="invoiceTable">
           <thead>
@@ -60,16 +100,21 @@
             </tr>
           </thead>
           <tbody id="invoiceTableBody"></tbody>
+          <tfoot id="invoiceTableFoot"></tfoot>
         </table>
       </div>
     </section>
 
-    <p id="emptyState" class="empty-state">Cari dan pilih customer untuk melihat histori invoice.</p>
+    <div id="emptyState" class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <p>Cari dan pilih customer untuk melihat histori invoice.</p>
+    </div>
   </main>
 
   <div id="detailOverlay" class="overlay hidden">
     <div class="detail-panel">
       <button id="closeDetail" class="close-btn" aria-label="Tutup">&times;</button>
+      <button type="button" id="printDetailBtn" class="print-btn detail-print-btn">🖶 Cetak / Export PDF</button>
       <div id="detailContent"></div>
     </div>
   </div>

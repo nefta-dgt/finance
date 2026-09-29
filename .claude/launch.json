@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "invoice-tracker",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:\\Users\\User\\Desktop\\Finance\\webapp\\server.js"],
+      "port": 3000
+    }
+  ]
+}

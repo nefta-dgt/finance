@@ -4,10 +4,43 @@ const suggestionsEl = document.getElementById('customerSuggestions');
 const summaryPanel = document.getElementById('summaryPanel');
 const invoiceListSection = document.getElementById('invoiceListSection');
 const invoiceTableBody = document.getElementById('invoiceTableBody');
+const invoiceTableFoot = document.getElementById('invoiceTableFoot');
 const emptyState = document.getElementById('emptyState');
 const detailOverlay = document.getElementById('detailOverlay');
 const detailContent = document.getElementById('detailContent');
 const closeDetailBtn = document.getElementById('closeDetail');
+const printMeta = document.getElementById('printMeta');
+const printListBtn = document.getElementById('printListBtn');
+const printDetailBtn = document.getElementById('printDetailBtn');
+const ownerFilterPanel = document.getElementById('ownerFilterPanel');
+const ownerFilter = document.getElementById('ownerFilter');
+
+let currentCustomer = null;
+let currentInvoiceSiNo = null;
+let allInvoicesForCustomer = [];
+
+ownerFilter.addEventListener('change', () => {
+  renderFilteredInvoices();
+});
+
+function formatPrintTimestamp() {
+  return new Date().toLocaleString('id-ID', {
+    day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+}
+
+printListBtn.addEventListener('click', () => {
+  window.print();
+});
+
+printDetailBtn.addEventListener('click', () => {
+  document.body.classList.add('printing-detail');
+  window.print();
+});
+
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('printing-detail');
+});
 
 const MAX_RENDERED = 300;
 let allCustomers = [];
@@ -118,6 +151,7 @@ async function loadInvoices(customer) {
   emptyState.classList.add('hidden');
   invoiceListSection.classList.remove('hidden');
   invoiceTableBody.innerHTML = '<tr><td colspan="11" class="no-rows">Memuat...</td></tr>';
+  invoiceTableFoot.innerHTML = '';
 
   try {
     const res = await fetch(`/api/customers/${encodeURIComponent(customer)}/invoices`);
@@ -129,18 +163,63 @@ async function loadInvoices(customer) {
 }
 
 function renderInvoices(customer, invoices) {
+  currentCustomer = customer;
+  allInvoicesForCustomer = invoices;
+
+  const owners = [...new Set(invoices.map(i => i.owner).filter(Boolean))].sort();
+  if (owners.length > 1) {
+    ownerFilter.innerHTML = `<option value="">Semua Owner (${owners.length})</option>` +
+      owners.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+    ownerFilterPanel.classList.remove('hidden');
+  } else {
+    ownerFilter.innerHTML = '';
+    ownerFilterPanel.classList.add('hidden');
+  }
+
+  renderFilteredInvoices();
+}
+
+function renderFilteredInvoices() {
+  const customer = currentCustomer;
+  const selectedOwner = ownerFilter.value;
+  const invoices = selectedOwner
+    ? allInvoicesForCustomer.filter(i => i.owner === selectedOwner)
+    : allInvoicesForCustomer;
+
   summaryPanel.classList.remove('hidden');
   document.getElementById('summaryCustomer').textContent = customer;
   document.getElementById('summaryCount').textContent = invoices.length;
+
+  printMeta.innerHTML = `
+    <h2>Laporan Histori Pelunasan Invoice</h2>
+    <p>Customer: ${escapeHtml(customer)}${selectedOwner ? ` &middot; Owner: ${escapeHtml(selectedOwner)}` : ''} &middot; Dicetak: ${formatPrintTimestamp()}</p>
+  `;
 
   const lunasCount = invoices.filter(i => Number(i.balance) === 0).length;
   document.getElementById('summaryLunas').textContent = lunasCount;
   document.getElementById('summaryBelumLunas').textContent = invoices.length - lunasCount;
 
   if (invoices.length === 0) {
-    invoiceTableBody.innerHTML = '<tr><td colspan="11" class="no-rows">Tidak ada invoice untuk customer ini.</td></tr>';
+    invoiceTableBody.innerHTML = '<tr><td colspan="11" class="no-rows">Tidak ada invoice untuk filter ini.</td></tr>';
+    invoiceTableFoot.innerHTML = '';
     return;
   }
+
+  const totalInvoice = invoices.reduce((s, i) => s + Number(i.invoice_amount || 0), 0);
+  const totalPayment = invoices.reduce((s, i) => s + Number(i.payment_amount || 0), 0);
+  const totalExpense = invoices.reduce((s, i) => s + Number(i.expense_amount || 0), 0);
+  const totalBalance = invoices.reduce((s, i) => s + Number(i.balance || 0), 0);
+
+  invoiceTableFoot.innerHTML = `
+    <tr>
+      <td colspan="6">TOTAL (${invoices.length} invoice)</td>
+      <td class="num">${formatMoney(totalInvoice)}</td>
+      <td class="num">${formatMoney(totalPayment)}</td>
+      <td class="num">${formatMoney(totalExpense)}</td>
+      <td class="num">${formatMoney(totalBalance)}</td>
+      <td></td>
+    </tr>
+  `;
 
   invoiceTableBody.innerHTML = invoices.map(inv => {
     const balance = Number(inv.balance);
@@ -184,6 +263,7 @@ async function openDetail(siNo) {
 function renderDetail(data) {
   const { header, details, payments, expenses, summary } = data;
   const isPaidOff = summary.balance === 0;
+  currentInvoiceSiNo = header.si_no;
 
   const detailRows = details.length
     ? details.map(d => `
@@ -221,6 +301,7 @@ function renderDetail(data) {
     <div class="detail-header">
       <h2>${escapeHtml(header.si_no)}</h2>
       <p>${escapeHtml(header.customer || '-')} &middot; ${formatDate(header.date)} &middot; Owner: ${escapeHtml(header.owner || '-')} &middot; PIC: ${escapeHtml(header.pic || '-')} &middot; Lokasi: ${escapeHtml(header.location || '-')}</p>
+      <p class="print-only">Dicetak: ${formatPrintTimestamp()}</p>
     </div>
 
     <div class="detail-summary">
