@@ -653,7 +653,7 @@ tfoot td {
 @media print {
   @page {
     size: landscape;
-    margin: 12mm;
+    margin: 0.25in;
   }
 
   body {
@@ -667,6 +667,13 @@ tfoot td {
   .owner-filter-panel,
   #dropdownToggle {
     display: none !important;
+  }
+
+  /* By default a <tfoot> repeats on every printed page like a page footer.
+     Forcing it back to a plain row group makes it print once, in its real
+     position at the end of the table (i.e. only on the last page). */
+  #invoiceTable tfoot {
+    display: table-row-group;
   }
 
   .print-only {
