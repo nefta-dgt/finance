@@ -49,7 +49,11 @@ let customersLoaded = false;
 async function loadAllCustomers() {
   try {
     const res = await fetch('/api/customers');
-    allCustomers = await res.json();
+    const data = await res.json();
+    if (!res.ok || !Array.isArray(data)) {
+      throw new Error(data && data.error ? data.error : `HTTP ${res.status}`);
+    }
+    allCustomers = data;
     customersLoaded = true;
   } catch (err) {
     console.error('Gagal memuat daftar customer:', err);
