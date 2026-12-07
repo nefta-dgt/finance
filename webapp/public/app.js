@@ -269,9 +269,9 @@ function renderDetail(data) {
     ? details.map(d => `
         <tr>
           <td>${escapeHtml(d.type || '-')}</td>
-          <td>${escapeHtml(d.object || '-')}</td>
+          <td class="wrap">${escapeHtml(d.object || '-')}</td>
           <td class="num">${formatMoney(d.amount)}</td>
-          <td>${escapeHtml(d.remarks || '-')}</td>
+          <td class="wrap">${escapeHtml(d.remarks || '-')}</td>
         </tr>`).join('')
     : '';
 
@@ -292,7 +292,7 @@ function renderDetail(data) {
           <td>${escapeHtml(e.ex_id)}</td>
           <td>${formatDate(e.date)}</td>
           <td>${escapeHtml(e.category || '-')}</td>
-          <td>${escapeHtml(e.object || '-')}</td>
+          <td class="wrap">${escapeHtml(e.object || '-')}</td>
           <td class="num">${formatMoney(e.amount)}</td>
         </tr>`).join('')
     : '';

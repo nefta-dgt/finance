@@ -28,6 +28,8 @@ const pool = new Pool({
   password: env.DB_PASSWORD,
   database: env.DB_NAME,
   ssl: env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+  // Tables live in a schema (e.g. finance) inside the database, not in public
+  options: `-c search_path=${env.DB_SCHEMA || 'finance'}`,
 });
 
 const app = express();

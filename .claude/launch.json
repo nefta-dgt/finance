@@ -4,7 +4,7 @@
     {
       "name": "invoice-tracker",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["C:\\Users\\User\\Desktop\\Finance\\webapp\\server.js"],
+      "runtimeArgs": ["webapp/server.js"],
       "port": 3000
     }
   ]
