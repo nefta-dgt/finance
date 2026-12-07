@@ -28,12 +28,29 @@ const pool = new Pool({
   password: env.DB_PASSWORD,
   database: env.DB_NAME,
   ssl: env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
-  // Tables live in a schema (e.g. finance) inside the database, not in public
-  options: `-c search_path=${env.DB_SCHEMA || 'finance'}`,
+  // Locally the tables live in the `finance` schema of company_staging; on
+  // Coolify they live in `public` of a database named finance. Try both.
+  options: `-c search_path=${env.DB_SCHEMA || 'finance'},public`,
 });
 
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Diagnostics: which database/schema the app is actually connected to
+app.get('/api/health', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT current_database() AS database,
+              current_setting('search_path') AS search_path,
+              to_regclass('sales_invoice') IS NOT NULL AS has_sales_invoice,
+              (SELECT array_agg(nspname ORDER BY nspname) FROM pg_namespace
+                WHERE nspname NOT LIKE 'pg_%' AND nspname <> 'information_schema') AS schemas`
+    );
+    res.json({ ok: true, host: env.DB_HOST, ...result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, host: env.DB_HOST, database: env.DB_NAME, error: err.message });
+  }
+});
 
 // List all distinct customers (from sales_invoice.customer) for the dropdown
 app.get('/api/customers', async (req, res) => {
